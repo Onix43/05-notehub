@@ -3,9 +3,10 @@ import css from "./NoteList.module.css";
 
 interface NoteListProps {
   notes: Note[];
+  handleDelete: (noteId: string) => void;
 }
 
-export default function NoteList({ notes }: NoteListProps) {
+export default function NoteList({ notes, handleDelete }: NoteListProps) {
   return (
     <ul className={css.list}>
       {notes.map((note) => (
@@ -14,7 +15,12 @@ export default function NoteList({ notes }: NoteListProps) {
           <p className={css.content}>{note.content}</p>
           <div className={css.footer}>
             <span className={css.tag}>{note.tag}</span>
-            <button className={css.button}>Delete</button>
+            <button
+              className={css.button}
+              onClick={() => handleDelete(note.id || "")}
+            >
+              Delete
+            </button>
           </div>
         </li>
       ))}

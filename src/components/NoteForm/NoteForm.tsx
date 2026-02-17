@@ -1,11 +1,12 @@
 import css from "./NoteForm.module.css";
-import { Formik, Form, Field, ErrorMessage } from "formik";
+import { Formik, Form, Field, ErrorMessage, type FormikHelpers } from "formik";
 import * as Yup from "yup";
+import type { Note, NoteTag } from "../../types/note";
 
 interface NoteFormValues {
   title: string;
   content: string;
-  tag: string;
+  tag: NoteTag;
 }
 const initialValues: NoteFormValues = {
   title: "",
@@ -13,23 +14,43 @@ const initialValues: NoteFormValues = {
   tag: "Todo",
 };
 
+interface NoteFormProps {
+  handleNoteCreation: (note: Note) => void;
+  onClose: () => void;
+}
+
 const validationSchema = Yup.object().shape({
   title: Yup.string()
-    .min(3, "Too short title")
+    .min(3, "Must be at least 3 characters")
     .max(50, "Max symbols reached")
     .required(),
   content: Yup.string().max(500, "Max symbols reached"),
   tag: Yup.string().required(),
 });
 
-export default function NoteForm() {
+export default function NoteForm({
+  handleNoteCreation,
+  onClose,
+}: NoteFormProps) {
+  const handleSubmit = (
+    values: NoteFormValues,
+    actions: FormikHelpers<NoteFormValues>,
+  ) => {
+    handleNoteCreation(values);
+    actions.resetForm();
+  };
+
   return (
-    <Formik initialValues={initialValues} onSubmit={() => {}}>
+    <Formik
+      initialValues={initialValues}
+      onSubmit={handleSubmit}
+      validationSchema={validationSchema}
+    >
       <Form className={css.form}>
         <div className={css.formGroup}>
           <label htmlFor="title">Title</label>
           <Field id="title" type="text" name="title" className={css.input} />
-          <ErrorMessage name="title" className={css.error} />
+          <ErrorMessage name="title" className={css.error} component="span" />
         </div>
 
         <div className={css.formGroup}>
@@ -41,7 +62,7 @@ export default function NoteForm() {
             rows={8}
             className={css.textarea}
           />
-          <ErrorMessage name="content" className={css.error} />
+          <ErrorMessage name="content" className={css.error} component="span" />
         </div>
 
         <div className={css.formGroup}>
@@ -53,11 +74,11 @@ export default function NoteForm() {
             <option value="Meeting">Meeting</option>
             <option value="Shopping">Shopping</option>
           </Field>
-          <ErrorMessage name="tag" className={css.error} />
+          <ErrorMessage name="tag" className={css.error} component="span" />
         </div>
 
         <div className={css.actions}>
-          <button type="button" className={css.cancelButton}>
+          <button type="button" className={css.cancelButton} onClick={onClose}>
             Cancel
           </button>
           <button type="submit" className={css.submitButton} disabled={false}>
