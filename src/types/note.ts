@@ -1,9 +1,14 @@
 export interface Note {
-  id?: string;
+  id: string;
   title: string;
   content: string;
-  createdAt?: string;
-  updatedAt?: string;
-  tag: string;
+  createdAt: string;
+  updatedAt: string;
+  tag: NoteTag;
 }
+export type NoteCreation = {
+  title: string;
+  content: string;
+  tag: NoteTag;
+};
 export type NoteTag = "Todo" | "Work" | "Personal" | "Meeting" | "Shopping";
